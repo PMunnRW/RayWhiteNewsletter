@@ -12,7 +12,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #222;
     }
-    /* Clean Top Navigation Bar */
     header {
       position: sticky;
       top: 0;
@@ -28,10 +27,9 @@
     header h1 {
       font-size: 1.05rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
     }
     .download-btn {
-      background-color: #fee600; /* Ray White yellow accent */
+      background-color: #fee600;
       color: #111;
       text-decoration: none;
       font-size: 0.875rem;
@@ -41,15 +39,13 @@
       transition: opacity 0.2s;
     }
     .download-btn:hover { opacity: 0.85; }
-
-    /* Seamless Scrolling Newsletter Container */
     #newsletter-container {
       max-width: 850px;
       margin: 24px auto 48px;
       padding: 0 12px;
       display: flex;
       flex-direction: column;
-      gap: 0; /* Set to 16px if you want slight separation between pages */
+      gap: 0;
     }
     canvas {
       width: 100%;
@@ -86,19 +82,32 @@
     const loading = document.getElementById('loading');
 
     pdfjsLib.getDocument(url).promise.then(async function(pdf) {
-      loading.remove();
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        // Render at 2x resolution so text stays razor-sharp on Retina/mobile screens
-        const viewport = page.getViewport({ scale: 2 });
+      // Create empty slots first so pages appear in exact order as they finish
+      const canvases = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
         const canvas = document.createElement('canvas');
+        container.appendChild(canvas);
+        canvases.push(canvas);
+      }
+      loading.remove();
+
+      // Render Page 1 immediately, then load remaining pages concurrently
+      const renderPage = async (pageNum) => {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = canvases[pageNum - 1];
         const context = canvas.getContext('2d');
         canvas.height = viewport.height;
         canvas.width = viewport.width;
-
-        container.appendChild(canvas);
         await page.render({ canvasContext: context, viewport: viewport }).promise;
+      };
+
+      await renderPage(1);
+      const rest = [];
+      for (let p = 2; p <= pdf.numPages; p++) {
+        rest.push(renderPage(p));
       }
+      await Promise.all(rest);
     }).catch(function(error) {
       loading.textContent = 'Unable to display newsletter. Please use the Download PDF button above.';
       console.error(error);
