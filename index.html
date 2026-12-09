@@ -82,7 +82,6 @@
     const loading = document.getElementById('loading');
 
     pdfjsLib.getDocument(url).promise.then(async function(pdf) {
-      // Create empty slots first so pages appear in exact order as they finish
       const canvases = [];
       for (let i = 1; i <= pdf.numPages; i++) {
         const canvas = document.createElement('canvas');
@@ -91,7 +90,6 @@
       }
       loading.remove();
 
-      // Render Page 1 immediately, then load remaining pages concurrently
       const renderPage = async (pageNum) => {
         const page = await pdf.getPage(pageNum);
         const viewport = page.getViewport({ scale: 1.5 });
