@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ray White Landlord Newsletter</title>
-  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -47,18 +46,12 @@
       flex-direction: column;
       gap: 0;
     }
-    canvas {
+    #newsletter-container img {
       width: 100%;
       height: auto;
       display: block;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-    #loading {
-      text-align: center;
-      padding: 60px 20px;
-      color: #666;
-      font-size: 1rem;
     }
   </style>
 </head>
@@ -69,48 +62,18 @@
     <a href="Landlord%20Newsletter.pdf" download class="download-btn">Download PDF</a>
   </header>
 
-  <div id="newsletter-container">
-    <div id="loading">Loading newsletter...</div>
-  </div>
-
-  <script>
-    const url = 'Landlord%20Newsletter.pdf';
-    const pdfjsLib = window['pdfjs-dist/build/pdf'];
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
-
-    const container = document.getElementById('newsletter-container');
-    const loading = document.getElementById('loading');
-
-    pdfjsLib.getDocument(url).promise.then(async function(pdf) {
-      const canvases = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const canvas = document.createElement('canvas');
-        container.appendChild(canvas);
-        canvases.push(canvas);
-      }
-      loading.remove();
-
-      const renderPage = async (pageNum) => {
-        const page = await pdf.getPage(pageNum);
-        const viewport = page.getViewport({ scale: 1.5 });
-        const canvas = canvases[pageNum - 1];
-        const context = canvas.getContext('2d');
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-        await page.render({ canvasContext: context, viewport: viewport }).promise;
-      };
-
-      await renderPage(1);
-      const rest = [];
-      for (let p = 2; p <= pdf.numPages; p++) {
-        rest.push(renderPage(p));
-      }
-      await Promise.all(rest);
-    }).catch(function(error) {
-      loading.textContent = 'Unable to display newsletter. Please use the Download PDF button above.';
-      console.error(error);
-    });
-  </script>
+  <main id="newsletter-container">
+    <img src="Landlord%20Newsletter_page-0001.jpg" alt="Newsletter Page 1">
+    <img src="Landlord%20Newsletter_page-0002.jpg" alt="Newsletter Page 2" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0003.jpg" alt="Newsletter Page 3" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0004.jpg" alt="Newsletter Page 4" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0005.jpg" alt="Newsletter Page 5" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0006.jpg" alt="Newsletter Page 6" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0007.jpg" alt="Newsletter Page 7" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0008.jpg" alt="Newsletter Page 8" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0009.jpg" alt="Newsletter Page 9" loading="lazy">
+    <img src="Landlord%20Newsletter_page-0010.jpg" alt="Newsletter Page 10" loading="lazy">
+  </main>
 
 </body>
 </html>
