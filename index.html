@@ -4,16 +4,106 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ray White Landlord Newsletter</title>
+  <script src="https://cloudflare.com"></script>
   <style>
-    body { margin: 0; padding: 0; background: #f4f4f4; }
-    iframe { width: 100vw; height: 100vh; border: none; display: block; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #f4f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #222;
+    }
+    /* Clean Top Navigation Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e4e8;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .download-btn {
+      background-color: #fee600; /* Ray White yellow accent */
+      color: #111;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: opacity 0.2s;
+    }
+    .download-btn:hover { opacity: 0.85; }
+
+    /* Seamless Scrolling Newsletter Container */
+    #newsletter-container {
+      max-width: 850px;
+      margin: 24px auto 48px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 0; /* Set to 16px if you want slight separation between pages */
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    #loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+      font-size: 1rem;
+    }
   </style>
 </head>
 <body>
-  <iframe src="Landlord%20Newsletter.pdf#view=FitH" title="Landlord Newsletter">
-    <p>Your browser does not support inline PDFs. 
-      <a href="Landlord%20Newsletter.pdf" download>Download the Landlord Newsletter</a>.
-    </p>
-  </iframe>
+
+  <header>
+    <h1>Ray White Landlord Newsletter</h1>
+    <a href="Landlord%20Newsletter.pdf" download class="download-btn">Download PDF</a>
+  </header>
+
+  <div id="newsletter-container">
+    <div id="loading">Loading newsletter...</div>
+  </div>
+
+  <script>
+    const url = 'Landlord%20Newsletter.pdf';
+    const pdfjsLib = window['pdfjs-dist/build/pdf'];
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+
+    const container = document.getElementById('newsletter-container');
+    const loading = document.getElementById('loading');
+
+    pdfjsLib.getDocument(url).promise.then(async function(pdf) {
+      loading.remove();
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        // Render at 2x resolution so text stays razor-sharp on Retina/mobile screens
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        container.appendChild(canvas);
+        await page.render({ canvasContext: context, viewport: viewport }).promise;
+      }
+    }).catch(function(error) {
+      loading.textContent = 'Unable to display newsletter. Please use the Download PDF button above.';
+      console.error(error);
+    });
+  </script>
+
 </body>
 </html>
