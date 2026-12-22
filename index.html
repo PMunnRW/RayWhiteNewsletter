@@ -58,20 +58,22 @@
     }
 
     /* Newsletter container */
-#newsletter-container {
-  max-width: 850px;
-  margin: 24px auto 48px;
-  padding: 0;
-  display: block;
-  line-height: 0;
-  font-size: 0;
-  overflow: hidden;
+    #newsletter-container {
+      width: 100%;
+      max-width: 850px;
+      margin: 24px auto 48px;
+      padding: 0 !important;
 
-  background-color: #ffffff;
-  border: none;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
-  border-radius: 2px;
-}
+      display: block;
+      line-height: 0;
+      font-size: 0;
+      overflow: hidden;
+
+      background: transparent;
+      border: none;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+      border-radius: 2px;
+    }
 
     /* Newsletter pages */
     #newsletter-container img {
@@ -107,8 +109,10 @@
       }
 
       #newsletter-container {
-        margin: 12px 8px 32px;
-        padding: 0 6px;
+        width: calc(100% - 24px);
+        max-width: 850px;
+        margin: 12px auto 32px;
+        padding: 0 !important;
       }
     }
 
@@ -161,4 +165,3 @@
 
 </body>
 </html>
-
